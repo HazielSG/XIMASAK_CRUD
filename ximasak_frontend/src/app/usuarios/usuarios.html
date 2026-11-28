@@ -1,0 +1,50 @@
+<h1>Usuarios del sistema</h1>
+
+<form class="usuarios-form" (ngSubmit)="crear()">
+  <input name="username" placeholder="Usuario" [(ngModel)]="nuevo.username" required>
+  <input name="password" type="password" placeholder="Contraseña (mín. 6)" [(ngModel)]="nuevo.password" required>
+
+  <select name="rol" [(ngModel)]="nuevo.rol">
+    <option value="TECNICO">Técnico</option>
+    <option value="ADMIN">Administrador</option>
+  </select>
+
+  @if (nuevo.rol === 'TECNICO') {
+    <select name="idTecnico" [(ngModel)]="nuevo.idTecnico">
+      <option [ngValue]="null">— Selecciona técnico —</option>
+      @for (t of tecnicos(); track t.idTecnico) {
+        <option [ngValue]="t.idTecnico">{{ t.nombres }} {{ t.apellidos }}</option>
+      }
+    </select>
+  }
+
+  <button type="submit">Crear usuario</button>
+</form>
+
+@if (mensaje()) { <p class="ok">{{ mensaje() }}</p> }
+@if (error()) { <p class="mal">{{ error() }}</p> }
+
+<table class="usuarios-tabla">
+  <thead>
+    <tr>
+      <th>Usuario</th><th>Rol</th><th>Técnico asociado</th><th>Último acceso</th><th>Estado</th><th></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (u of usuarios(); track u.idUsuario) {
+      <tr>
+        <td>{{ u.username }}</td>
+        <td>{{ u.rol === 'ADMIN' ? 'Administrador' : 'Técnico' }}</td>
+        <td>{{ nombreTecnico(u.idTecnico) }}</td>
+        <td>{{ u.ultimoAcceso ? (u.ultimoAcceso.replace('T', ' ')) : 'Nunca' }}</td>
+        <td>{{ u.activo ? 'Activo' : 'Inactivo' }}</td>
+        <td>
+          <button type="button" (click)="cambiarActivo(u)"
+                  [disabled]="u.username === auth.usuario()?.username">
+            {{ u.activo ? 'Desactivar' : 'Activar' }}
+          </button>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>

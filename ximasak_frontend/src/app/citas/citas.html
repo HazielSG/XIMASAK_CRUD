@@ -1,0 +1,231 @@
+<section class="encabezado">
+  <h1>Gestión de citas</h1>
+  <p>Programar, modificar, consultar y cancelar las citas de los servicios técnicos.</p>
+</section>
+
+@if (mensajeExito) {
+  <div class="mensaje exito">{{ mensajeExito }}</div>
+}
+@if (mensajeError) {
+  <div class="mensaje error">{{ mensajeError }}</div>
+}
+
+<div class="tarjeta">
+  <h2>Programar nueva cita</h2>
+
+  <form class="formulario" (ngSubmit)="registrar()" #formRegistro="ngForm">
+
+    <div class="campo">
+      <label for="cliente">Cliente *</label>
+      <select id="cliente" name="idCliente" [(ngModel)]="nuevaCita.idCliente" required>
+        <option [ngValue]="null">Seleccione un cliente</option>
+        @for (cliente of clientes; track cliente.idCliente) {
+          <option [ngValue]="cliente.idCliente">
+            {{ cliente.nombres }} {{ cliente.apellidos }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div class="campo">
+      <label for="tecnico">Técnico asignado</label>
+      <select id="tecnico" name="idTecnico" [(ngModel)]="nuevaCita.idTecnico">
+        <option [ngValue]="null">Sin asignar</option>
+        @for (tecnico of tecnicos; track tecnico.idTecnico) {
+          <option [ngValue]="tecnico.idTecnico">
+            {{ tecnico.nombres }} {{ tecnico.apellidos }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div class="campo">
+      <label for="fecha">Fecha de la cita *</label>
+      <input id="fecha" type="date" name="fechaCita" [(ngModel)]="nuevaCita.fechaCita" required>
+    </div>
+
+    <div class="campo">
+      <label for="hora">Hora de la cita *</label>
+      <input id="hora" type="time" name="horaCita" [(ngModel)]="nuevaCita.horaCita" required>
+    </div>
+
+    <div class="campo">
+      <label for="tipoServicio">Tipo de servicio *</label>
+      <select id="tipoServicio" name="tipoServicio" [(ngModel)]="nuevaCita.tipoServicio" required>
+        <option value="">Seleccione un tipo de servicio</option>
+        @for (tipo of tiposServicio; track tipo) {
+          <option [value]="tipo">{{ tipo }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="campo">
+      <label for="estado">Estado</label>
+      <select id="estado" name="estado" [(ngModel)]="nuevaCita.estado">
+        @for (estado of estados; track estado) {
+          <option [value]="estado">{{ estado }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="campo ancho-total">
+      <label for="descripcion">Descripción del problema</label>
+      <input id="descripcion" type="text" name="descripcionProblema" maxlength="255"
+             [(ngModel)]="nuevaCita.descripcionProblema">
+    </div>
+
+    <div class="acciones-formulario">
+      <button type="submit" class="btn-principal" [disabled]="formRegistro.invalid">
+        Programar cita
+      </button>
+    </div>
+
+  </form>
+</div>
+
+@if (citaEditando) {
+  <div class="tarjeta">
+    <h2>Editar cita {{ citaEditando.codigoCita }}</h2>
+
+    <form class="formulario" (ngSubmit)="actualizar()" #formEditar="ngForm">
+
+      <div class="campo">
+        <label for="clienteEditar">Cliente *</label>
+        <select id="clienteEditar" name="idClienteEditar" [(ngModel)]="citaEditando.idCliente" required>
+          @for (cliente of clientes; track cliente.idCliente) {
+            <option [ngValue]="cliente.idCliente">
+              {{ cliente.nombres }} {{ cliente.apellidos }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="tecnicoEditar">Técnico asignado</label>
+        <select id="tecnicoEditar" name="idTecnicoEditar" [(ngModel)]="citaEditando.idTecnico">
+          <option [ngValue]="null">Sin asignar</option>
+          @for (tecnico of tecnicos; track tecnico.idTecnico) {
+            <option [ngValue]="tecnico.idTecnico">
+              {{ tecnico.nombres }} {{ tecnico.apellidos }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="fechaEditar">Fecha de la cita *</label>
+        <input id="fechaEditar" type="date" name="fechaCitaEditar"
+               [(ngModel)]="citaEditando.fechaCita" required>
+      </div>
+
+      <div class="campo">
+        <label for="horaEditar">Hora de la cita *</label>
+        <input id="horaEditar" type="time" name="horaCitaEditar"
+               [(ngModel)]="citaEditando.horaCita" required>
+      </div>
+
+      <div class="campo">
+        <label for="tipoServicioEditar">Tipo de servicio *</label>
+        <select id="tipoServicioEditar" name="tipoServicioEditar"
+                [(ngModel)]="citaEditando.tipoServicio" required>
+          @for (tipo of tiposServicio; track tipo) {
+            <option [value]="tipo">{{ tipo }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="estadoEditar">Estado</label>
+        <select id="estadoEditar" name="estadoEditar" [(ngModel)]="citaEditando.estado">
+          @for (estado of estados; track estado) {
+            <option [value]="estado">{{ estado }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="campo ancho-total">
+        <label for="descripcionEditar">Descripción del problema</label>
+        <input id="descripcionEditar" type="text" name="descripcionProblemaEditar" maxlength="255"
+               [(ngModel)]="citaEditando.descripcionProblema">
+      </div>
+
+      <div class="acciones-formulario">
+        <button type="submit" class="btn-principal" [disabled]="formEditar.invalid">
+          Guardar cambios
+        </button>
+        <button type="button" class="btn-secundario" (click)="cancelarEdicion()">
+          Cancelar
+        </button>
+      </div>
+
+    </form>
+  </div>
+}
+
+<div class="tarjeta">
+  <h2>Citas registradas</h2>
+
+  <div class="barra-filtros">
+    <div class="campo">
+      <label for="filtroEstado">Filtrar por estado</label>
+      <select id="filtroEstado" name="filtroEstado" [(ngModel)]="filtroEstado">
+        <option value="">Todos los estados</option>
+        @for (estado of estados; track estado) {
+          <option [value]="estado">{{ estado }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <div class="tabla-contenedor">
+    <table>
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Cliente</th>
+          <th>Técnico</th>
+          <th>Fecha</th>
+          <th>Hora</th>
+          <th>Tipo de servicio</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (cita of citasFiltradas; track cita.idCita) {
+          <tr>
+            <td>{{ cita.codigoCita || cita.idCita }}</td>
+            <td>{{ nombreCliente(cita.idCliente) }}</td>
+            <td>{{ nombreTecnico(cita.idTecnico) }}</td>
+            <td>{{ cita.fechaCita }}</td>
+            <td>{{ cita.horaCita }}</td>
+            <td>{{ cita.tipoServicio }}</td>
+            <td>
+              <span class="etiqueta {{ claseEstado(cita.estado) }}">{{ cita.estado }}</span>
+            </td>
+            <td>
+              <div class="celda-acciones">
+                <button type="button" class="btn-tabla" (click)="editar(cita)">Editar</button>
+                @if (cita.estado !== 'Atendida') {
+                  <button type="button" class="btn-tabla" (click)="cambiarEstado(cita, 'Atendida')">
+                    Atendida
+                  </button>
+                }
+                @if (cita.estado !== 'Cancelada') {
+                  <button type="button" class="btn-eliminar" (click)="cambiarEstado(cita, 'Cancelada')">
+                    Cancelar
+                  </button>
+                }
+                <button type="button" class="btn-eliminar" (click)="eliminar(cita)">Eliminar</button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (citasFiltradas.length === 0) {
+    <p class="sin-datos">No hay citas para mostrar.</p>
+  }
+</div>

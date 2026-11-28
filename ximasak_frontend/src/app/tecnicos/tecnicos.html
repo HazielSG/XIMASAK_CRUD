@@ -1,0 +1,173 @@
+<section class="encabezado">
+  <h1>Gestión de técnicos</h1>
+  <p>Personal encargado de atender las citas y los servicios técnicos.</p>
+</section>
+
+@if (mensajeExito) {
+  <div class="mensaje exito">{{ mensajeExito }}</div>
+}
+@if (mensajeError) {
+  <div class="mensaje error">{{ mensajeError }}</div>
+}
+
+<div class="tarjeta">
+  <h2>Registrar nuevo técnico</h2>
+
+  <form class="formulario" (ngSubmit)="registrar()" #formRegistro="ngForm">
+
+    <div class="campo">
+      <label for="nombres">Nombres *</label>
+      <input id="nombres" type="text" name="nombres" maxlength="100"
+             [(ngModel)]="nuevoTecnico.nombres" required>
+    </div>
+
+    <div class="campo">
+      <label for="apellidos">Apellidos *</label>
+      <input id="apellidos" type="text" name="apellidos" maxlength="100"
+             [(ngModel)]="nuevoTecnico.apellidos" required>
+    </div>
+
+    <div class="campo">
+      <label for="especialidad">Especialidad</label>
+      <input id="especialidad" type="text" name="especialidad" maxlength="100"
+             placeholder="Redes, equipos móviles, fibra óptica"
+             [(ngModel)]="nuevoTecnico.especialidad">
+    </div>
+
+    <div class="campo">
+      <label for="telefono">Teléfono</label>
+      <input id="telefono" type="tel" inputmode="tel" name="telefono" maxlength="20"
+             pattern="\+?[0-9().\s-]{7,20}" title="Use entre 7 y 15 dígitos. Se permite +, espacios, guiones y paréntesis."
+             placeholder="+51 987 654 321" [ngModel]="nuevoTecnico.telefono"
+             (ngModelChange)="nuevoTecnico.telefono = filtrarTelefono($event)">
+    </div>
+
+    <div class="campo">
+      <label for="correo">Correo electrónico</label>
+      <input id="correo" type="email" name="correo" maxlength="100"
+             [(ngModel)]="nuevoTecnico.correo">
+    </div>
+
+    <div class="campo">
+      <label for="estado">Estado</label>
+      <select id="estado" name="activo" [(ngModel)]="nuevoTecnico.activo">
+        <option [ngValue]="true">Activo</option>
+        <option [ngValue]="false">Inactivo</option>
+      </select>
+    </div>
+
+    <div class="acciones-formulario">
+      <button type="submit" class="btn-principal" [disabled]="formRegistro.invalid">
+        Registrar técnico
+      </button>
+    </div>
+
+  </form>
+</div>
+
+@if (tecnicoEditando) {
+  <div class="tarjeta">
+    <h2>Editar técnico #{{ tecnicoEditando.idTecnico }}</h2>
+
+    <form class="formulario" (ngSubmit)="actualizar()" #formEditar="ngForm">
+
+      <div class="campo">
+        <label for="nombresEditar">Nombres *</label>
+        <input id="nombresEditar" type="text" name="nombresEditar" maxlength="100"
+               [(ngModel)]="tecnicoEditando.nombres" required>
+      </div>
+
+      <div class="campo">
+        <label for="apellidosEditar">Apellidos *</label>
+        <input id="apellidosEditar" type="text" name="apellidosEditar" maxlength="100"
+               [(ngModel)]="tecnicoEditando.apellidos" required>
+      </div>
+
+      <div class="campo">
+        <label for="especialidadEditar">Especialidad</label>
+        <input id="especialidadEditar" type="text" name="especialidadEditar" maxlength="100"
+               [(ngModel)]="tecnicoEditando.especialidad">
+      </div>
+
+      <div class="campo">
+        <label for="telefonoEditar">Teléfono</label>
+        <input id="telefonoEditar" type="tel" inputmode="tel" name="telefonoEditar" maxlength="20"
+             pattern="\+?[0-9().\s-]{7,20}" title="Use entre 7 y 15 dígitos. Se permite +, espacios, guiones y paréntesis."
+             placeholder="+51 987 654 321" [ngModel]="tecnicoEditando.telefono"
+             (ngModelChange)="tecnicoEditando.telefono = filtrarTelefono($event)">
+      </div>
+
+      <div class="campo">
+        <label for="correoEditar">Correo electrónico</label>
+        <input id="correoEditar" type="email" name="correoEditar" maxlength="100"
+               [(ngModel)]="tecnicoEditando.correo">
+      </div>
+
+      <div class="campo">
+        <label for="estadoEditar">Estado</label>
+        <select id="estadoEditar" name="activoEditar" [(ngModel)]="tecnicoEditando.activo">
+          <option [ngValue]="true">Activo</option>
+          <option [ngValue]="false">Inactivo</option>
+        </select>
+      </div>
+
+      <div class="acciones-formulario">
+        <button type="submit" class="btn-principal" [disabled]="formEditar.invalid">
+          Guardar cambios
+        </button>
+        <button type="button" class="btn-secundario" (click)="cancelarEdicion()">
+          Cancelar
+        </button>
+      </div>
+
+    </form>
+  </div>
+}
+
+<div class="tarjeta">
+  <h2>Lista de técnicos</h2>
+
+  <div class="tabla-contenedor">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombres</th>
+          <th>Apellidos</th>
+          <th>Especialidad</th>
+          <th>Teléfono</th>
+          <th>Correo</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (tecnico of tecnicos; track tecnico.idTecnico) {
+          <tr>
+            <td>{{ tecnico.idTecnico }}</td>
+            <td>{{ tecnico.nombres }}</td>
+            <td>{{ tecnico.apellidos }}</td>
+            <td>{{ tecnico.especialidad || '-' }}</td>
+            <td>{{ tecnico.telefono || '-' }}</td>
+            <td>{{ tecnico.correo || '-' }}</td>
+            <td>
+              <span class="etiqueta" [class.verde]="tecnico.activo" [class.gris]="!tecnico.activo">
+                {{ tecnico.activo ? 'Activo' : 'Inactivo' }}
+              </span>
+            </td>
+            <td>
+              <div class="celda-acciones">
+                <button type="button" class="btn-tabla" (click)="editar(tecnico)">Editar</button>
+                <button type="button" class="btn-eliminar" (click)="eliminar(tecnico)">Eliminar</button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (tecnicos.length === 0) {
+    <p class="sin-datos">No hay técnicos registrados.</p>
+  }
+</div>

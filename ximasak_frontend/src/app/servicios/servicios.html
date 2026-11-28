@@ -1,0 +1,265 @@
+<section class="encabezado">
+  <h1>Servicios técnicos</h1>
+  <p>Registro de las atenciones y seguimiento del estado de cada servicio.</p>
+</section>
+
+@if (mensajeExito) {
+  <div class="mensaje exito">{{ mensajeExito }}</div>
+}
+@if (mensajeError) {
+  <div class="mensaje error">{{ mensajeError }}</div>
+}
+
+<div class="tarjeta">
+  <h2>Registrar nuevo servicio</h2>
+
+  <form class="formulario" (ngSubmit)="registrar()" #formRegistro="ngForm">
+
+    <div class="campo">
+      <label for="cliente">Cliente *</label>
+      <select id="cliente" name="idCliente" [(ngModel)]="nuevoServicio.idCliente"
+              (ngModelChange)="clienteCambiado(nuevoServicio)" required>
+        <option [ngValue]="null">Seleccione un cliente</option>
+        @for (cliente of clientes; track cliente.idCliente) {
+          <option [ngValue]="cliente.idCliente">
+            {{ cliente.nombres }} {{ cliente.apellidos }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div class="campo">
+      <label for="cita">Cita de origen</label>
+      <select id="cita" name="idCita" [(ngModel)]="nuevoServicio.idCita">
+        <option [ngValue]="null">Sin cita previa</option>
+        @for (cita of citasDisponibles(nuevoServicio.idCliente); track cita.idCita) {
+          <option [ngValue]="cita.idCita">
+            {{ cita.codigoCita }} - {{ cita.fechaCita }} {{ cita.horaCita }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div class="campo">
+      <label for="tecnico">Técnico asignado</label>
+      <select id="tecnico" name="idTecnico" [(ngModel)]="nuevoServicio.idTecnico">
+        <option [ngValue]="null">Sin asignar</option>
+        @for (tecnico of tecnicos; track tecnico.idTecnico) {
+          <option [ngValue]="tecnico.idTecnico">
+            {{ tecnico.nombres }} {{ tecnico.apellidos }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div class="campo">
+      <label for="equipo">Equipo *</label>
+      <input id="equipo" type="text" name="equipo" maxlength="100"
+             placeholder="Router, modem, antena" [(ngModel)]="nuevoServicio.equipo" required>
+    </div>
+
+    <div class="campo">
+      <label for="estado">Estado</label>
+      <select id="estado" name="estado" [(ngModel)]="nuevoServicio.estado">
+        @for (estado of estados; track estado) {
+          <option [value]="estado">{{ estado }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="campo">
+      <label for="costo">Costo del servicio (S/)</label>
+      <input id="costo" type="number" name="costoServicio" min="0" step="0.01"
+             [(ngModel)]="nuevoServicio.costoServicio">
+    </div>
+
+    <div class="campo">
+      <label for="fechaInicio">Fecha de inicio</label>
+      <input id="fechaInicio" type="datetime-local" name="fechaInicio"
+             [(ngModel)]="nuevoServicio.fechaInicio">
+    </div>
+
+    <div class="campo">
+      <label for="fechaFin">Fecha de fin</label>
+      <input id="fechaFin" type="datetime-local" name="fechaFin"
+             [(ngModel)]="nuevoServicio.fechaFin">
+    </div>
+
+    <div class="campo ancho-total">
+      <label for="diagnostico">Diagnóstico</label>
+      <input id="diagnostico" type="text" name="diagnostico" maxlength="255"
+             [(ngModel)]="nuevoServicio.diagnostico">
+    </div>
+
+    <div class="campo ancho-total">
+      <label for="solucion">Solución aplicada</label>
+      <input id="solucion" type="text" name="solucion" maxlength="255"
+             [(ngModel)]="nuevoServicio.solucion">
+    </div>
+
+    <div class="acciones-formulario">
+      <button type="submit" class="btn-principal" [disabled]="formRegistro.invalid">
+        Registrar servicio
+      </button>
+    </div>
+
+  </form>
+</div>
+
+@if (servicioEditando) {
+  <div class="tarjeta">
+    <h2>Editar servicio #{{ servicioEditando.idServicio }}</h2>
+
+    <form class="formulario" (ngSubmit)="actualizar()" #formEditar="ngForm">
+
+      <div class="campo">
+        <label for="clienteEditar">Cliente *</label>
+        <select id="clienteEditar" name="idClienteEditar" [(ngModel)]="servicioEditando.idCliente"
+                (ngModelChange)="clienteCambiado(servicioEditando)" required>
+          @for (cliente of clientes; track cliente.idCliente) {
+            <option [ngValue]="cliente.idCliente">
+              {{ cliente.nombres }} {{ cliente.apellidos }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="citaEditar">Cita de origen</label>
+        <select id="citaEditar" name="idCitaEditar" [(ngModel)]="servicioEditando.idCita">
+          <option [ngValue]="null">Sin cita previa</option>
+          @for (cita of citasDisponibles(servicioEditando.idCliente); track cita.idCita) {
+            <option [ngValue]="cita.idCita">
+              {{ cita.codigoCita }} - {{ cita.fechaCita }} {{ cita.horaCita }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="tecnicoEditar">Técnico asignado</label>
+        <select id="tecnicoEditar" name="idTecnicoEditar" [(ngModel)]="servicioEditando.idTecnico">
+          <option [ngValue]="null">Sin asignar</option>
+          @for (tecnico of tecnicos; track tecnico.idTecnico) {
+            <option [ngValue]="tecnico.idTecnico">
+              {{ tecnico.nombres }} {{ tecnico.apellidos }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="equipoEditar">Equipo *</label>
+        <input id="equipoEditar" type="text" name="equipoEditar" maxlength="100"
+               [(ngModel)]="servicioEditando.equipo" required>
+      </div>
+
+      <div class="campo">
+        <label for="estadoEditar">Estado</label>
+        <select id="estadoEditar" name="estadoEditar" [(ngModel)]="servicioEditando.estado">
+          @for (estado of estados; track estado) {
+            <option [value]="estado">{{ estado }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="costoEditar">Costo del servicio (S/)</label>
+        <input id="costoEditar" type="number" name="costoEditar" min="0" step="0.01"
+               [(ngModel)]="servicioEditando.costoServicio">
+      </div>
+
+      <div class="campo">
+        <label for="fechaInicioEditar">Fecha de inicio</label>
+        <input id="fechaInicioEditar" type="datetime-local" name="fechaInicioEditar"
+               [(ngModel)]="servicioEditando.fechaInicio">
+      </div>
+
+      <div class="campo">
+        <label for="fechaFinEditar">Fecha de fin</label>
+        <input id="fechaFinEditar" type="datetime-local" name="fechaFinEditar"
+               [(ngModel)]="servicioEditando.fechaFin">
+      </div>
+
+      <div class="campo ancho-total">
+        <label for="diagnosticoEditar">Diagnóstico</label>
+        <input id="diagnosticoEditar" type="text" name="diagnosticoEditar" maxlength="255"
+               [(ngModel)]="servicioEditando.diagnostico">
+      </div>
+
+      <div class="campo ancho-total">
+        <label for="solucionEditar">Solución aplicada</label>
+        <input id="solucionEditar" type="text" name="solucionEditar" maxlength="255"
+               [(ngModel)]="servicioEditando.solucion">
+      </div>
+
+      <div class="acciones-formulario">
+        <button type="submit" class="btn-principal" [disabled]="formEditar.invalid">
+          Guardar cambios
+        </button>
+        <button type="button" class="btn-secundario" (click)="cancelarEdicion()">
+          Cancelar
+        </button>
+      </div>
+
+    </form>
+  </div>
+}
+
+<div class="tarjeta">
+  <h2>Servicios registrados</h2>
+
+  <div class="barra-filtros">
+    <div class="campo">
+      <label for="filtroEstado">Filtrar por estado</label>
+      <select id="filtroEstado" name="filtroEstado" [(ngModel)]="filtroEstado">
+        <option value="">Todos los estados</option>
+        @for (estado of estados; track estado) {
+          <option [value]="estado">{{ estado }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <div class="tabla-contenedor">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Cliente</th>
+          <th>Técnico</th>
+          <th>Equipo</th>
+          <th>Diagnóstico</th>
+          <th>Estado</th>
+          <th>Costo</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (servicio of serviciosFiltrados; track servicio.idServicio) {
+          <tr>
+            <td>{{ servicio.idServicio }}</td>
+            <td>{{ nombreCliente(servicio.idCliente) }}</td>
+            <td>{{ nombreTecnico(servicio.idTecnico) }}</td>
+            <td>{{ servicio.equipo }}</td>
+            <td>{{ servicio.diagnostico || '-' }}</td>
+            <td>
+              <span class="etiqueta {{ claseEstado(servicio.estado) }}">{{ servicio.estado }}</span>
+            </td>
+            <td>S/ {{ servicio.costoServicio }}</td>
+            <td>
+              <div class="celda-acciones">
+                <button type="button" class="btn-tabla" (click)="editar(servicio)">Editar</button>
+                <button type="button" class="btn-eliminar" (click)="eliminar(servicio)">Eliminar</button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (serviciosFiltrados.length === 0) {
+    <p class="sin-datos">No hay servicios para mostrar.</p>
+  }
+</div>

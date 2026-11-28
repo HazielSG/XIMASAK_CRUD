@@ -1,0 +1,192 @@
+<section class="encabezado">
+  <h1>Gestión de clientes</h1>
+  <p>Registrar, actualizar y consultar la información de los clientes de XIMASAK.</p>
+</section>
+
+@if (mensajeExito) {
+  <div class="mensaje exito">{{ mensajeExito }}</div>
+}
+@if (mensajeError) {
+  <div class="mensaje error">{{ mensajeError }}</div>
+}
+
+<div class="tarjeta">
+  <h2>Registrar nuevo cliente</h2>
+
+  <form class="formulario" (ngSubmit)="registrar()" #formRegistro="ngForm">
+
+    <div class="campo">
+      <label for="nombres">Nombres *</label>
+      <input id="nombres" type="text" name="nombres" maxlength="100"
+             [(ngModel)]="nuevoCliente.nombres" required>
+    </div>
+
+    <div class="campo">
+      <label for="apellidos">Apellidos *</label>
+      <input id="apellidos" type="text" name="apellidos" maxlength="100"
+             [(ngModel)]="nuevoCliente.apellidos" required>
+    </div>
+
+    <div class="campo">
+      <label for="dni">DNI</label>
+      <input id="dni" type="text" name="dni" maxlength="8" pattern="[0-9]{8}"
+             placeholder="8 dígitos" [(ngModel)]="nuevoCliente.dni">
+    </div>
+
+    <div class="campo">
+      <label for="telefono">Teléfono</label>
+      <input id="telefono" type="tel" inputmode="tel" name="telefono" maxlength="20"
+             pattern="\+?[0-9().\s-]{7,20}" title="Use entre 7 y 15 dígitos. Se permite +, espacios, guiones y paréntesis."
+             placeholder="+51 987 654 321" [ngModel]="nuevoCliente.telefono"
+             (ngModelChange)="nuevoCliente.telefono = filtrarTelefono($event)">
+    </div>
+
+    <div class="campo">
+      <label for="correo">Correo electrónico</label>
+      <input id="correo" type="email" name="correo" maxlength="100"
+             [(ngModel)]="nuevoCliente.correo">
+    </div>
+
+    <div class="campo">
+      <label for="estado">Estado</label>
+      <select id="estado" name="activo" [(ngModel)]="nuevoCliente.activo">
+        <option [ngValue]="true">Activo</option>
+        <option [ngValue]="false">Inactivo</option>
+      </select>
+    </div>
+
+    <div class="campo ancho-total">
+      <label for="direccion">Dirección</label>
+      <input id="direccion" type="text" name="direccion" maxlength="255"
+             [(ngModel)]="nuevoCliente.direccion">
+    </div>
+
+    <div class="acciones-formulario">
+      <button type="submit" class="btn-principal" [disabled]="formRegistro.invalid">
+        Registrar cliente
+      </button>
+    </div>
+
+  </form>
+</div>
+
+@if (clienteEditando) {
+  <div class="tarjeta">
+    <h2>Editar cliente #{{ clienteEditando.idCliente }}</h2>
+
+    <form class="formulario" (ngSubmit)="actualizar()" #formEditar="ngForm">
+
+      <div class="campo">
+        <label for="nombresEditar">Nombres *</label>
+        <input id="nombresEditar" type="text" name="nombresEditar" maxlength="100"
+               [(ngModel)]="clienteEditando.nombres" required>
+      </div>
+
+      <div class="campo">
+        <label for="apellidosEditar">Apellidos *</label>
+        <input id="apellidosEditar" type="text" name="apellidosEditar" maxlength="100"
+               [(ngModel)]="clienteEditando.apellidos" required>
+      </div>
+
+      <div class="campo">
+        <label for="dniEditar">DNI</label>
+        <input id="dniEditar" type="text" name="dniEditar" maxlength="8" pattern="[0-9]{8}"
+               [(ngModel)]="clienteEditando.dni">
+      </div>
+
+      <div class="campo">
+        <label for="telefonoEditar">Teléfono</label>
+        <input id="telefonoEditar" type="tel" inputmode="tel" name="telefonoEditar" maxlength="20"
+             pattern="\+?[0-9().\s-]{7,20}" title="Use entre 7 y 15 dígitos. Se permite +, espacios, guiones y paréntesis."
+             placeholder="+51 987 654 321" [ngModel]="clienteEditando.telefono"
+             (ngModelChange)="clienteEditando.telefono = filtrarTelefono($event)">
+      </div>
+
+      <div class="campo">
+        <label for="correoEditar">Correo electrónico</label>
+        <input id="correoEditar" type="email" name="correoEditar" maxlength="100"
+               [(ngModel)]="clienteEditando.correo">
+      </div>
+
+      <div class="campo">
+        <label for="estadoEditar">Estado</label>
+        <select id="estadoEditar" name="activoEditar" [(ngModel)]="clienteEditando.activo">
+          <option [ngValue]="true">Activo</option>
+          <option [ngValue]="false">Inactivo</option>
+        </select>
+      </div>
+
+      <div class="campo ancho-total">
+        <label for="direccionEditar">Dirección</label>
+        <input id="direccionEditar" type="text" name="direccionEditar" maxlength="255"
+               [(ngModel)]="clienteEditando.direccion">
+      </div>
+
+      <div class="acciones-formulario">
+        <button type="submit" class="btn-principal" [disabled]="formEditar.invalid">
+          Guardar cambios
+        </button>
+        <button type="button" class="btn-secundario" (click)="cancelarEdicion()">
+          Cancelar
+        </button>
+      </div>
+
+    </form>
+  </div>
+}
+
+<div class="tarjeta">
+  <h2>Lista de clientes</h2>
+
+  <div class="barra-filtros">
+    <div class="campo">
+      <label for="filtro">Buscar por nombre o DNI</label>
+      <input id="filtro" type="text" name="filtro" [(ngModel)]="filtro"
+             placeholder="Escriba para filtrar">
+    </div>
+  </div>
+
+  <div class="tabla-contenedor">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombres</th>
+          <th>Apellidos</th>
+          <th>DNI</th>
+          <th>Teléfono</th>
+          <th>Correo</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (cliente of clientesFiltrados; track cliente.idCliente) {
+          <tr>
+            <td>{{ cliente.idCliente }}</td>
+            <td>{{ cliente.nombres }}</td>
+            <td>{{ cliente.apellidos }}</td>
+            <td>{{ cliente.dni || '-' }}</td>
+            <td>{{ cliente.telefono || '-' }}</td>
+            <td>{{ cliente.correo || '-' }}</td>
+            <td>
+              <span class="etiqueta" [class.verde]="cliente.activo" [class.gris]="!cliente.activo">
+                {{ cliente.activo ? 'Activo' : 'Inactivo' }}
+              </span>
+            </td>
+            <td>
+              <div class="celda-acciones">
+                <button type="button" class="btn-tabla" (click)="editar(cliente)">Editar</button>
+                <button type="button" class="btn-eliminar" (click)="eliminar(cliente)">Eliminar</button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (clientesFiltrados.length === 0) {
+    <p class="sin-datos">No hay clientes para mostrar.</p>
+  }
+</div>

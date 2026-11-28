@@ -1,0 +1,86 @@
+.login-fondo {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eef2f7;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.login-tarjeta {
+  width: 100%;
+  max-width: 380px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 28px;
+  box-shadow: 0 6px 24px rgba(15, 40, 80, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+}
+
+.login-marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.login-marca small {
+  display: block;
+  color: #6b7a90;
+}
+
+.login-logo {
+  background: #0f4c81;
+  color: #fff;
+  font-weight: 700;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+h1 {
+  font-size: 1.3rem;
+  margin: 4px 0 8px;
+}
+
+label {
+  font-size: 0.85rem;
+  color: #3b4a5f;
+}
+
+input {
+  padding: 10px 12px;
+  border: 1px solid #c5cfdb;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+
+input:focus {
+  outline: 2px solid #0f4c81;
+  border-color: transparent;
+}
+
+button {
+  margin-top: 12px;
+  padding: 11px;
+  border: 0;
+  border-radius: 8px;
+  background: #0f4c81;
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.login-error {
+  margin: 4px 0 0;
+  color: #b3261e;
+  font-size: 0.9rem;
+}

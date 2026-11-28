@@ -1,0 +1,126 @@
+<section class="encabezado">
+  <h1>Categorías de productos</h1>
+  <p>Clasificación de los productos y repuestos del inventario.</p>
+</section>
+
+@if (mensajeExito) {
+  <div class="mensaje exito">{{ mensajeExito }}</div>
+}
+@if (mensajeError) {
+  <div class="mensaje error">{{ mensajeError }}</div>
+}
+
+<div class="tarjeta">
+  <h2>Registrar nueva categoría</h2>
+
+  <form class="formulario" (ngSubmit)="registrar()" #formRegistro="ngForm">
+
+    <div class="campo">
+      <label for="nombre">Nombre *</label>
+      <input id="nombre" type="text" name="nombre" maxlength="100"
+             [(ngModel)]="nuevaCategoria.nombre" required>
+    </div>
+
+    <div class="campo">
+      <label for="estado">Estado</label>
+      <select id="estado" name="activo" [(ngModel)]="nuevaCategoria.activo">
+        <option [ngValue]="true">Activa</option>
+        <option [ngValue]="false">Inactiva</option>
+      </select>
+    </div>
+
+    <div class="campo ancho-total">
+      <label for="descripcion">Descripción</label>
+      <input id="descripcion" type="text" name="descripcion" maxlength="255"
+             [(ngModel)]="nuevaCategoria.descripcion">
+    </div>
+
+    <div class="acciones-formulario">
+      <button type="submit" class="btn-principal" [disabled]="formRegistro.invalid">
+        Registrar categoría
+      </button>
+    </div>
+
+  </form>
+</div>
+
+@if (categoriaEditando) {
+  <div class="tarjeta">
+    <h2>Editar categoría #{{ categoriaEditando.idCategoria }}</h2>
+
+    <form class="formulario" (ngSubmit)="actualizar()" #formEditar="ngForm">
+
+      <div class="campo">
+        <label for="nombreEditar">Nombre *</label>
+        <input id="nombreEditar" type="text" name="nombreEditar" maxlength="100"
+               [(ngModel)]="categoriaEditando.nombre" required>
+      </div>
+
+      <div class="campo">
+        <label for="estadoEditar">Estado</label>
+        <select id="estadoEditar" name="activoEditar" [(ngModel)]="categoriaEditando.activo">
+          <option [ngValue]="true">Activa</option>
+          <option [ngValue]="false">Inactiva</option>
+        </select>
+      </div>
+
+      <div class="campo ancho-total">
+        <label for="descripcionEditar">Descripción</label>
+        <input id="descripcionEditar" type="text" name="descripcionEditar" maxlength="255"
+               [(ngModel)]="categoriaEditando.descripcion">
+      </div>
+
+      <div class="acciones-formulario">
+        <button type="submit" class="btn-principal" [disabled]="formEditar.invalid">
+          Guardar cambios
+        </button>
+        <button type="button" class="btn-secundario" (click)="cancelarEdicion()">
+          Cancelar
+        </button>
+      </div>
+
+    </form>
+  </div>
+}
+
+<div class="tarjeta">
+  <h2>Lista de categorías</h2>
+
+  <div class="tabla-contenedor">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Descripción</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (categoria of categorias; track categoria.idCategoria) {
+          <tr>
+            <td>{{ categoria.idCategoria }}</td>
+            <td>{{ categoria.nombre }}</td>
+            <td>{{ categoria.descripcion || '-' }}</td>
+            <td>
+              <span class="etiqueta" [class.verde]="categoria.activo" [class.gris]="!categoria.activo">
+                {{ categoria.activo ? 'Activa' : 'Inactiva' }}
+              </span>
+            </td>
+            <td>
+              <div class="celda-acciones">
+                <button type="button" class="btn-tabla" (click)="editar(categoria)">Editar</button>
+                <button type="button" class="btn-eliminar" (click)="eliminar(categoria)">Eliminar</button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (categorias.length === 0) {
+    <p class="sin-datos">No hay categorías registradas.</p>
+  }
+</div>

@@ -1,0 +1,218 @@
+<section class="encabezado">
+  <h1>Movimientos de stock</h1>
+  <p>Registro de entradas y salidas de repuestos. El stock del producto se actualiza automáticamente.</p>
+</section>
+
+@if (mensajeExito) {
+  <div class="mensaje exito">{{ mensajeExito }}</div>
+}
+@if (mensajeError) {
+  <div class="mensaje error">{{ mensajeError }}</div>
+}
+
+<div class="tarjeta">
+  <h2>Registrar nuevo movimiento</h2>
+
+  <form class="formulario" (ngSubmit)="registrar()" #formRegistro="ngForm">
+
+    <div class="campo">
+      <label for="producto">Producto *</label>
+      <select id="producto" name="idProducto" [(ngModel)]="nuevoMovimiento.idProducto" required>
+        <option [ngValue]="null">Seleccione un producto</option>
+        @for (producto of productos; track producto.idProducto) {
+          <option [ngValue]="producto.idProducto">
+            {{ producto.codigo }} - {{ producto.nombre }} (stock: {{ producto.stockActual }})
+          </option>
+        }
+      </select>
+    </div>
+
+    <div class="campo">
+      <label for="tipo">Tipo de movimiento *</label>
+      <select id="tipo" name="tipoMovimiento" [(ngModel)]="nuevoMovimiento.tipoMovimiento" required>
+        @for (tipo of tipos; track tipo) {
+          <option [value]="tipo">{{ tipo }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="campo">
+      <label for="cantidad">Cantidad *</label>
+      <input id="cantidad" type="number" name="cantidad" min="1" step="1"
+             [(ngModel)]="nuevoMovimiento.cantidad" required>
+    </div>
+
+    <div class="campo">
+      <label for="servicio">Servicio técnico relacionado</label>
+      <select id="servicio" name="idServicio" [(ngModel)]="nuevoMovimiento.idServicio">
+        <option [ngValue]="null">No corresponde</option>
+        @for (servicio of servicios; track servicio.idServicio) {
+          <option [ngValue]="servicio.idServicio">
+            #{{ servicio.idServicio }} - {{ servicio.equipo }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div class="campo">
+      <label for="usuario">Usuario que registra</label>
+      <input id="usuario" type="text" name="usuarioRegistro" maxlength="80"
+             [(ngModel)]="nuevoMovimiento.usuarioRegistro">
+    </div>
+
+    <div class="campo">
+      <label>Stock disponible</label>
+      <input type="text" name="stockReferencia" disabled
+             [value]="stockDisponible(nuevoMovimiento.idProducto) ?? '-'">
+    </div>
+
+    <div class="campo ancho-total">
+      <label for="motivo">Motivo</label>
+      <input id="motivo" type="text" name="motivo" maxlength="150"
+             placeholder="Compra a proveedor, repuesto usado en servicio"
+             [(ngModel)]="nuevoMovimiento.motivo">
+    </div>
+
+    <div class="acciones-formulario">
+      <button type="submit" class="btn-principal" [disabled]="formRegistro.invalid">
+        Registrar movimiento
+      </button>
+    </div>
+
+  </form>
+</div>
+
+@if (movimientoEditando) {
+  <div class="tarjeta">
+    <h2>Editar movimiento #{{ movimientoEditando.idMovimiento }}</h2>
+
+    <form class="formulario" (ngSubmit)="actualizar()" #formEditar="ngForm">
+
+      <div class="campo">
+        <label for="productoEditar">Producto *</label>
+        <select id="productoEditar" name="idProductoEditar"
+                [(ngModel)]="movimientoEditando.idProducto" required>
+          @for (producto of productos; track producto.idProducto) {
+            <option [ngValue]="producto.idProducto">
+              {{ producto.codigo }} - {{ producto.nombre }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="tipoEditar">Tipo de movimiento *</label>
+        <select id="tipoEditar" name="tipoMovimientoEditar"
+                [(ngModel)]="movimientoEditando.tipoMovimiento" required>
+          @for (tipo of tipos; track tipo) {
+            <option [value]="tipo">{{ tipo }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="cantidadEditar">Cantidad *</label>
+        <input id="cantidadEditar" type="number" name="cantidadEditar" min="1" step="1"
+               [(ngModel)]="movimientoEditando.cantidad" required>
+      </div>
+
+      <div class="campo">
+        <label for="servicioEditar">Servicio técnico relacionado</label>
+        <select id="servicioEditar" name="idServicioEditar" [(ngModel)]="movimientoEditando.idServicio">
+          <option [ngValue]="null">No corresponde</option>
+          @for (servicio of servicios; track servicio.idServicio) {
+            <option [ngValue]="servicio.idServicio">
+              #{{ servicio.idServicio }} - {{ servicio.equipo }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="usuarioEditar">Usuario que registra</label>
+        <input id="usuarioEditar" type="text" name="usuarioRegistroEditar" maxlength="80"
+               [(ngModel)]="movimientoEditando.usuarioRegistro">
+      </div>
+
+      <div class="campo ancho-total">
+        <label for="motivoEditar">Motivo</label>
+        <input id="motivoEditar" type="text" name="motivoEditar" maxlength="150"
+               [(ngModel)]="movimientoEditando.motivo">
+      </div>
+
+      <div class="acciones-formulario">
+        <button type="submit" class="btn-principal" [disabled]="formEditar.invalid">
+          Guardar cambios
+        </button>
+        <button type="button" class="btn-secundario" (click)="cancelarEdicion()">
+          Cancelar
+        </button>
+      </div>
+
+    </form>
+  </div>
+}
+
+<div class="tarjeta">
+  <h2>Kardex de movimientos</h2>
+
+  <div class="barra-filtros">
+    <div class="campo">
+      <label for="filtroTipo">Filtrar por tipo</label>
+      <select id="filtroTipo" name="filtroTipo" [(ngModel)]="filtroTipo">
+        <option value="">Todos los movimientos</option>
+        @for (tipo of tipos; track tipo) {
+          <option [value]="tipo">{{ tipo }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <div class="tabla-contenedor">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Fecha</th>
+          <th>Producto</th>
+          <th>Tipo</th>
+          <th>Cantidad</th>
+          <th>Motivo</th>
+          <th>Servicio</th>
+          <th>Usuario</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (movimiento of movimientosFiltrados; track movimiento.idMovimiento) {
+          <tr>
+            <td>{{ movimiento.idMovimiento }}</td>
+            <td>{{ movimiento.fechaMovimiento ? (movimiento.fechaMovimiento | date:'dd/MM/yyyy HH:mm') : '-' }}</td>
+            <td>{{ nombreProducto(movimiento.idProducto) }}</td>
+            <td>
+              <span class="etiqueta"
+                    [class.verde]="movimiento.tipoMovimiento === 'ENTRADA'"
+                    [class.naranja]="movimiento.tipoMovimiento === 'SALIDA'">
+                {{ movimiento.tipoMovimiento }}
+              </span>
+            </td>
+            <td>{{ movimiento.cantidad }}</td>
+            <td>{{ movimiento.motivo || '-' }}</td>
+            <td>{{ movimiento.idServicio ? '#' + movimiento.idServicio : '-' }}</td>
+            <td>{{ movimiento.usuarioRegistro || '-' }}</td>
+            <td>
+              <div class="celda-acciones">
+                <button type="button" class="btn-tabla" (click)="editar(movimiento)">Editar</button>
+                <button type="button" class="btn-eliminar" (click)="eliminar(movimiento)">Eliminar</button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (movimientosFiltrados.length === 0) {
+    <p class="sin-datos">No hay movimientos para mostrar.</p>
+  }
+</div>

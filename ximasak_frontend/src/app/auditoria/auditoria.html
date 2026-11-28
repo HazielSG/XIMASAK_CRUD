@@ -1,0 +1,72 @@
+<section class="auditoria">
+  <header class="encabezado">
+    <div>
+      <span class="sobre">SEGURIDAD Y CONTROL</span>
+      <h1>{{ auth.esAdmin() ? 'Auditoría general' : 'Mi registro de auditoría' }}</h1>
+      <p>{{ auth.esAdmin() ? 'Consulta las acciones realizadas por todos los usuarios.' : 'Consulta únicamente las acciones realizadas desde tu cuenta.' }}</p>
+    </div>
+    <button class="actualizar" type="button" (click)="actualizarAhora()" [disabled]="actualizando">
+      {{ actualizando ? 'Actualizando...' : '↻ Actualizar' }}
+    </button>
+  </header>
+
+  <div class="resumen">
+    <div><span>Movimientos registrados</span><strong>{{ registros.length }}</strong></div>
+    <div><span>Resultados filtrados</span><strong>{{ filtrados.length }}</strong></div>
+    <div><span>Cuenta</span><strong>{{ auth.usuario()?.username }}</strong></div>
+  </div>
+
+  <div class="filtros">
+    <input *ngIf="auth.esAdmin()" [(ngModel)]="filtroUsuario" placeholder="Buscar usuario">
+    <select [(ngModel)]="filtroAccion">
+      <option value="">Todas las acciones</option>
+      <option>CREAR</option><option>ACTUALIZAR</option><option>ELIMINAR</option>
+      <option>CAMBIAR_ESTADO</option><option>LOGIN</option><option>LOGOUT</option>
+    </select>
+    <select [(ngModel)]="filtroModulo">
+      <option value="">Todos los módulos</option>
+      <option>Clientes</option><option>Citas</option><option>Productos</option>
+      <option>Movimientos de stock</option><option>Servicios técnicos</option>
+      <option>Categorías</option><option>Técnicos</option><option>Usuarios</option>
+      <option>Autenticación</option><option>Gestión</option>
+    </select>
+    <label>Desde <input type="date" [(ngModel)]="fechaDesde"></label>
+    <label>Hasta <input type="date" [(ngModel)]="fechaHasta"></label>
+    <button class="limpiar" type="button" (click)="limpiar()">Limpiar filtros</button>
+  </div>
+
+  <div *ngIf="cargando" class="estado">Cargando movimientos...</div>
+  <div *ngIf="error" class="error" role="alert">{{ error }}</div>
+
+  <div class="tabla-contenedor" *ngIf="!cargando">
+    <table>
+      <thead>
+        <tr><th>Fecha y hora</th><th>Usuario</th><th>Rol</th><th>Acción</th><th>Módulo</th><th>Descripción</th></tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let registro of filtrados">
+          <td class="fecha">{{ fecha(registro.fechaHora) }}</td>
+          <td><strong>{{ registro.username }}</strong></td>
+          <td>{{ registro.rol }}</td>
+          <td><span class="accion" [class.crear]="registro.accion === 'CREAR'" [class.eliminar]="registro.accion === 'ELIMINAR'">{{ registro.accion }}</span></td>
+          <td>{{ registro.modulo }}</td>
+          <td class="descripcion-auditoria">
+            <details>
+              <summary>Ver detalles</summary>
+              <p>{{ registro.descripcion || 'No hay descripción adicional.' }}</p>
+            </details>
+          </td>
+        </tr>
+        <tr *ngIf="filtrados.length === 0">
+          <td colspan="6" class="vacio">No hay movimientos para mostrar.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="nota">
+    La lista se carga automáticamente al ingresar y se actualiza cada 30 segundos.
+    <span *ngIf="ultimaActualizacion"> Última actualización: {{ ultimaActualizacion | date:'dd/MM/yyyy HH:mm:ss' }}</span>
+    Los registros no se pueden editar desde esta pantalla.
+  </p>
+</section>

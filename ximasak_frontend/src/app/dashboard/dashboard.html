@@ -1,0 +1,136 @@
+<section class="encabezado">
+  <h1>Panel de control</h1>
+  <p>Resumen de las citas, los servicios técnicos y el inventario de XIMASAK.</p>
+</section>
+
+@if (mensajeError) {
+  <div class="mensaje error">{{ mensajeError }}</div>
+}
+
+@if (resumen) {
+  <div class="indicadores">
+    <div class="indicador">
+      <span>Citas programadas</span>
+      <strong>{{ resumen.citasProgramadas }}</strong>
+    </div>
+    <div class="indicador correcto">
+      <span>Citas atendidas</span>
+      <strong>{{ resumen.citasAtendidas }}</strong>
+    </div>
+    <div class="indicador aviso">
+      <span>Servicios en proceso</span>
+      <strong>{{ resumen.serviciosEnProceso }}</strong>
+    </div>
+    <div class="indicador alerta">
+      <span>Productos con stock bajo</span>
+      <strong>{{ resumen.productosStockBajo }}</strong>
+    </div>
+    <div class="indicador">
+      <span>Clientes registrados</span>
+      <strong>{{ resumen.totalClientes }}</strong>
+    </div>
+    <div class="indicador">
+      <span>Productos en inventario</span>
+      <strong>{{ resumen.totalProductos }}</strong>
+    </div>
+    <div class="indicador correcto">
+      <span>Valor del inventario</span>
+      <strong>S/ {{ resumen.valorInventario }}</strong>
+    </div>
+    <div class="indicador">
+      <span>Movimientos de stock</span>
+      <strong>{{ resumen.totalMovimientos }}</strong>
+    </div>
+  </div>
+}
+
+<div class="tarjeta">
+  <h2>Reporte de citas por estado</h2>
+
+  <div class="tabla-contenedor">
+    <table>
+      <thead>
+        <tr>
+          <th>Estado</th>
+          <th>Cantidad de citas</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (fila of citasPorEstado; track fila.estado) {
+          <tr>
+            <td>{{ fila.estado }}</td>
+            <td>{{ fila.cantidad }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (citasPorEstado.length === 0) {
+    <p class="sin-datos">Sin información disponible.</p>
+  }
+</div>
+
+<div class="tarjeta">
+  <h2>Reporte de servicios técnicos por estado</h2>
+
+  <div class="tabla-contenedor">
+    <table>
+      <thead>
+        <tr>
+          <th>Estado</th>
+          <th>Cantidad de servicios</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (fila of serviciosPorEstado; track fila.estado) {
+          <tr>
+            <td>{{ fila.estado }}</td>
+            <td>{{ fila.cantidad }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (serviciosPorEstado.length === 0) {
+    <p class="sin-datos">Sin información disponible.</p>
+  }
+</div>
+
+<div class="tarjeta">
+  <h2>Productos que requieren reposición</h2>
+
+  <div class="tabla-contenedor">
+    <table>
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Producto</th>
+          <th>Stock actual</th>
+          <th>Stock mínimo</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (producto of stockBajo; track producto.idProducto) {
+          <tr>
+            <td>{{ producto.codigo }}</td>
+            <td>{{ producto.nombre }}</td>
+            <td>{{ producto.stockActual }}</td>
+            <td>{{ producto.stockMinimo }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (stockBajo.length === 0) {
+    <p class="sin-datos">Todos los productos tienen stock por encima del mínimo.</p>
+  }
+
+  <div class="acciones-formulario">
+    <a routerLink="/movimientos">
+      <button type="button" class="btn-principal">Registrar entrada de stock</button>
+    </a>
+  </div>
+</div>
